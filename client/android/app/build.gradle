@@ -25,7 +25,7 @@ android {
         targetSdk 36
         versionCode 4
         versionName '2.0.2'
-        buildConfigField 'String', 'API_BASE_URL', '"' + (project.findProperty('NILA_API_BASE_URL') ?: 'http://127.0.0.1:4005/api/') + '"'
+        buildConfigField 'String', 'API_BASE_URL', '\"' + apiBaseUrl + '\"'
     }
     buildFeatures { compose true; buildConfig true }
     composeOptions { kotlinCompilerExtensionVersion '1.5.8' }
