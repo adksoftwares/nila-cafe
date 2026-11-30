@@ -66,9 +66,10 @@ export default function CartPanel({
   const [promoError, setPromoError] = useState('');
 
   const orderTypes = [
+    { id: 'dining', label: 'Dining', Icon: Utensils },
     { id: 'takeaway', label: 'Takeaway', Icon: ShoppingBag },
-    { id: 'delivery', label: 'Delivery', Icon: Truck },
-    { id: 'dining', label: 'Dining', Icon: Utensils }
+    { id: 'table', label: 'Table', Icon: LayoutGrid },
+    { id: 'delivery', label: 'Delivery', Icon: Truck }
   ];
 
   const handleApplyPromo = () => {
@@ -116,12 +117,12 @@ export default function CartPanel({
       </div>
 
       {/* Dining Table Selection */}
-      {orderType === 'dining' && (
+      {(orderType === 'dining' || orderType === 'table') && (
         <div style={{ padding: '8px 14px', background: '#f8fafd', borderBottom: '1px solid var(--line)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--ink)' }}>Table:</label>
             <select
-              value={tableNumber}
+              value={tableNumber || 'Table 1'}
               onChange={e => setTableNumber(e.target.value)}
               style={{ fontSize: '11px', padding: '4px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#fff' }}
             >
@@ -131,6 +132,9 @@ export default function CartPanel({
                 </option>
               ))}
             </select>
+            <span style={{ fontSize: '10px', color: '#047857', fontWeight: 'bold', marginLeft: 4 }}>
+              (Dining Price)
+            </span>
           </div>
           {onOpenTableFloorPlan && (
             <button

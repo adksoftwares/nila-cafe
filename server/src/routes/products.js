@@ -2,8 +2,43 @@ import { Router } from 'express';
 import { pool, query } from '../db.js';
 import { demoProducts } from '../state.js';
 import { auth, roles } from '../middleware/auth.js';
+import { queueRemoteCommand } from './remoteActions.js';
 
 const router = Router();
+
+// Products: Terminal/Mobile Sync endpoint (no token strictly required for local LAN POS terminals)
+router.get('/sync', async (req, res) => {
+  try {
+    const shopName = req.query.shop_name;
+    const shopId = req.query.shopId;
+
+    if (pool) {
+      let rows;
+      if (shopId) {
+        rows = await query(
+          'SELECT id, code, name, category, takeaway_price, normal_price, stock, active FROM products WHERE shop_id = $1 AND active = TRUE ORDER BY name',
+          [shopId]
+        );
+      } else if (shopName) {
+        rows = await query(
+          'SELECT p.id, p.code, p.name, p.category, p.takeaway_price, p.normal_price, p.stock, p.active FROM products p JOIN shops s ON s.id = p.shop_id WHERE LOWER(s.name) = LOWER($1) AND p.active = TRUE ORDER BY p.name',
+          [shopName]
+        );
+      } else {
+        rows = await query(
+          'SELECT id, code, name, category, takeaway_price, normal_price, stock, active FROM products WHERE active = TRUE ORDER BY name'
+        );
+      }
+      return res.json({ success: true, count: rows.length, products: rows });
+    }
+
+    // Demo Mode: return active demo products
+    const activeProds = demoProducts.filter(p => p.active !== false);
+    return res.json({ success: true, count: activeProds.length, products: activeProds });
+  } catch (e) {
+    res.status(500).json({ success: false, error: e.message });
+  }
+});
 
 // Products: List
 router.get('/', auth, async (req, res) => {
@@ -33,13 +68,9 @@ router.get('/', auth, async (req, res) => {
 });
 
 // Products: Create
-router.post('/', auth, roles('owner', 'admin', 'manager'), async (req, res) => {
+router.post('/', auth, roles('owner', 'admin', 'manager', 'cashier'), async (req, res) => {
   const { code, name, category = 'General', takeaway_price, normal_price, stock = 0 } = req.body;
-  const targetShopId = req.user.role === 'admin' ? (req.body.shopId || req.query.shopId) : req.user.shop_id;
-
-  if (!targetShopId) {
-    return res.status(400).json({ error: 'shopId is required for admin to create a product.' });
-  }
+  const targetShopId = (req.user.role === 'admin' ? (req.body.shopId || req.query.shopId) : req.user.shop_id) || 'shop-demo';
 
   if (
     !code || !name ||
@@ -62,6 +93,12 @@ router.post('/', auth, roles('owner', 'admin', 'manager'), async (req, res) => {
       active: true
     };
     demoProducts.unshift(newProduct);
+    queueRemoteCommand({
+      action: 'SYNC_PRODUCTS',
+      shop_name: 'ALL',
+      notes: `Admin added product: ${newProduct.name}`,
+      payload: { action: 'CREATE', product: newProduct }
+    });
     return res.status(201).json({ product: newProduct });
   }
 
@@ -71,7 +108,14 @@ router.post('/', auth, roles('owner', 'admin', 'manager'), async (req, res) => {
       [targetShopId, code.trim(), name.trim(), category, Number(takeaway_price), Number(normal_price), Number(stock)],
       req.user
     );
-    res.status(201).json({ product: rows[0] });
+    const prod = rows[0];
+    queueRemoteCommand({
+      action: 'SYNC_PRODUCTS',
+      shop_name: 'ALL',
+      notes: `Admin added product: ${prod.name}`,
+      payload: { action: 'CREATE', product: prod }
+    });
+    res.status(201).json({ product: prod });
   } catch (e) {
     res.status(e.code === '23505' ? 409 : 500).json({
       error: e.code === '23505' ? 'That product code already exists for this shop.' : 'Could not save product.'
@@ -80,7 +124,7 @@ router.post('/', auth, roles('owner', 'admin', 'manager'), async (req, res) => {
 });
 
 // Products: Update / Edit
-router.put('/:id', auth, roles('owner', 'admin', 'manager'), async (req, res) => {
+router.put('/:id', auth, roles('owner', 'admin', 'manager', 'cashier'), async (req, res) => {
   const { id } = req.params;
   const { code, name, category, takeaway_price, normal_price, stock, active } = req.body;
 
@@ -99,7 +143,14 @@ router.put('/:id', auth, roles('owner', 'admin', 'manager'), async (req, res) =>
       ...(stock !== undefined && { stock: Number(stock) }),
       ...(active !== undefined && { active: Boolean(active) })
     };
-    return res.json({ product: demoProducts[idx] });
+    const updated = demoProducts[idx];
+    queueRemoteCommand({
+      action: 'SYNC_PRODUCTS',
+      shop_name: 'ALL',
+      notes: `Admin updated product: ${updated.name}`,
+      payload: { action: 'UPDATE', product: updated }
+    });
+    return res.json({ product: updated });
   }
 
   try {
@@ -131,7 +182,14 @@ router.put('/:id', auth, roles('owner', 'admin', 'manager'), async (req, res) =>
       return res.status(404).json({ error: 'Product not found.' });
     }
 
-    res.json({ product: rows[0] });
+    const updated = rows[0];
+    queueRemoteCommand({
+      action: 'SYNC_PRODUCTS',
+      shop_name: 'ALL',
+      notes: `Admin updated product: ${updated.name}`,
+      payload: { action: 'UPDATE', product: updated }
+    });
+    res.json({ product: updated });
   } catch (e) {
     res.status(e.code === '23505' ? 409 : 500).json({
       error: e.code === '23505' ? 'That product code already exists for this shop.' : 'Could not update product.'
@@ -140,14 +198,22 @@ router.put('/:id', auth, roles('owner', 'admin', 'manager'), async (req, res) =>
 });
 
 // Products: Delete (Soft Delete or Purge)
-router.delete('/:id', auth, roles('owner', 'admin', 'manager'), async (req, res) => {
+router.delete('/:id', auth, roles('owner', 'admin', 'manager', 'cashier'), async (req, res) => {
   const { id } = req.params;
 
   if (!pool) {
     const idx = demoProducts.findIndex(p => p.id === id);
+    let deletedName = id;
     if (idx !== -1) {
+      deletedName = demoProducts[idx].name;
       demoProducts.splice(idx, 1);
     }
+    queueRemoteCommand({
+      action: 'SYNC_PRODUCTS',
+      shop_name: 'ALL',
+      notes: `Admin deleted product: ${deletedName}`,
+      payload: { action: 'DELETE', productId: id }
+    });
     return res.json({ success: true, message: 'Product deleted successfully.' });
   }
 
@@ -158,6 +224,12 @@ router.delete('/:id', auth, roles('owner', 'admin', 'manager'), async (req, res)
       // If linked by foreign keys in sales/orders, soft-delete by deactivating
       await query('UPDATE products SET active = FALSE WHERE id = $1', [id], req.user);
     }
+    queueRemoteCommand({
+      action: 'SYNC_PRODUCTS',
+      shop_name: 'ALL',
+      notes: `Admin deleted product ID: ${id}`,
+      payload: { action: 'DELETE', productId: id }
+    });
     res.json({ success: true, message: 'Product deleted successfully.' });
   } catch (e) {
     res.status(500).json({ error: e.message || 'Could not delete product.' });

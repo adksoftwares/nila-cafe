@@ -103,6 +103,8 @@ export default function ProductCatalog({
                   ? '🍔'
                   : p.category === 'Sandwiches'
                   ? '🥪'
+                  : p.category === 'Buns' || p.category === 'Bakery'
+                  ? '🥯'
                   : '◉'}
                 <span className="add-circle">
                   <Plus size={15} />

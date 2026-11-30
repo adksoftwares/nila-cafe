@@ -38,7 +38,7 @@ async function seed() {
   if (!shop) {
     shop = (
       await pool.query(
-        "INSERT INTO shops(name, email, phone, address, service_charge_enabled, service_charge_rate, sscl_enabled, sscl_rate, vat_enabled, vat_rate) VALUES('ADK Cafe Central', 'owner@counterpoint.local', '+94 77 123 4567', 'Galle Road, Colombo 03, Sri Lanka', TRUE, 10.00, TRUE, 2.50, TRUE, 18.00) RETURNING id"
+        "INSERT INTO shops(name, email, phone, address, service_charge_enabled, service_charge_rate, sscl_enabled, sscl_rate, vat_enabled, vat_rate) VALUES('Nila Cafe', 'owner@counterpoint.local', '077 077 0738', 'Kaalikovil Road, Arayampathy, Batticaloa', TRUE, 10.00, TRUE, 2.50, TRUE, 18.00) RETURNING id"
       )
     ).rows[0];
   }
@@ -62,14 +62,13 @@ async function seed() {
 
   // 6. Products
   const products = [
-    ['BUR001', 'Signature Chicken Burger', 'Burgers', 850, 950, 50],
-    ['BUR002', 'Double Beef Burger', 'Burgers', 1200, 1350, 30],
-    ['PIZ001', 'Classic Margherita Pizza', 'Pizza', 1500, 1650, 25],
-    ['JUI001', 'Fresh Lime & Mint Juice', 'Drinks', 350, 400, 60],
-    ['COF001', 'Iced Caramel Latte', 'Drinks', 550, 600, 40],
-    ['COF002', 'Flat White Espresso', 'Drinks', 450, 500, 45],
-    ['FRI001', 'Crispy Golden French Fries', 'Sides', 450, 500, 40],
-    ['SAN001', 'Grilled Chicken Club Sandwich', 'Sandwiches', 750, 850, 30]
+    ['BUR001', 'Burger (Normal)', 'Burgers', 150, 150, 50],
+    ['BUR002', 'Burger (Special)', 'Burgers', 250, 250, 50],
+    ['SAN001', 'Sandwich (Normal)', 'Sandwiches', 150, 150, 50],
+    ['SAN002', 'Sandwich (Special)', 'Sandwiches', 250, 250, 50],
+    ['BUN001', 'Round Chocolate Bun (Soft & Gooey)', 'Buns', 200, 200, 50],
+    ['BUN002', 'Long Chocolate Bun (With KitKat)', 'Buns', 300, 300, 50],
+    ['TEA001', 'Tea', 'Drinks', 130, 100, 100]
   ];
 
   const productMap = {};

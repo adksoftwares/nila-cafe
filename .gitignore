@@ -7,3 +7,18 @@ server/.env
 
 # Mobile build config with production API URL (contains no secrets, but environment specific)
 client/.env.mobile
+
+# Temporary inspection/testing artifacts in root
+/*.png
+/*.xml
+crash_log.txt
+auto_fixer.py
+scratch/
+__pycache__/
+*.pyc
+
+# Android and binary build outputs
+*.apk
+*.aab
+client/android/app/build/
+client/android/.gradle/

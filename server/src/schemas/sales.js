@@ -23,8 +23,8 @@ const paymentTenderSchema = z.object({
 });
 
 export const checkoutSchema = z.object({
-  orderType: z.enum(['takeaway', 'delivery', 'dining'], {
-    errorMap: () => ({ message: "Order type must be 'takeaway', 'delivery', or 'dining'" })
+  orderType: z.enum(['takeaway', 'delivery', 'dining', 'table'], {
+    errorMap: () => ({ message: "Order type must be 'takeaway', 'delivery', 'dining', or 'table'" })
   }),
   tableNumber: z.string().nullable().optional(),
   items: z.array(saleItemSchema).min(1, 'At least one order item is required'),

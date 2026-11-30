@@ -1,3 +1,5 @@
+import { pool, query } from '../db.js';
+import { demoShops } from '../state.js';
 import { Router } from 'express';
 import net from 'node:net';
 import { auth, roles } from '../middleware/auth.js';
@@ -152,12 +154,16 @@ router.post('/print-receipt', auth, async (req, res) => {
     return res.status(400).json({ error: 'Valid sale object with bill_number is required.' });
   }
 
+  const shop = pool
+    ? (await query('SELECT name, address, phone FROM shops WHERE id = $1', [req.user.shop_id]))[0]
+    : (demoShops.find(s => s.id === req.user.shop_id) || demoShops[0]);
+
   const buffer = generateReceiptESCPOS(sale, {
     paperWidth: Number(paperWidth) || 80,
     pulseDrawer: Boolean(pulseDrawer),
-    shopName: 'ADK Cafe',
-    shopAddress: 'Colombo, Sri Lanka',
-    shopPhone: '+94 77 123 4567'
+    shopName: shop?.name || 'Nila Cafe',
+    shopAddress: shop?.address || 'Kaalikovil Road, Arayampathy, Batticaloa',
+    shopPhone: shop?.phone || '077 077 0738'
   });
 
   const printerIp = process.env.PRINTER_IP;

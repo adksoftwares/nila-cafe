@@ -1,3 +1,4 @@
+import { ShoppingCart, Package, Receipt, ChefHat, Settings, BarChart3 } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
 import './style.css';
 import { initialProducts, demoUser, API } from './utils/constants.js';
@@ -87,7 +88,18 @@ function MainPOSApp({
   const [pendingCheckout, setPendingCheckout] = useState(null);
   const [selectedEditProduct, setSelectedEditProduct] = useState(null);
 
-  const [shopName] = useState('ADK Cafe');
+  const [shopInfo, setShopInfo] = useState(() => {
+    try {
+      const saved = localStorage.getItem('nila_shop_info');
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return {
+      name: 'Nila Cafe',
+      address: 'Kaalikovil Road, Arayampathy, Batticaloa',
+      phone: '077 077 0738'
+    };
+  });
+  const shopName = shopInfo.name || 'Nila Cafe';
   const [adminShops, setAdminShops] = useState([]);
 
   const loadSales = () => {
@@ -134,6 +146,18 @@ function MainPOSApp({
     api('/shops/settings')
       .then(d => {
         if (d?.shop) {
+          setShopInfo({
+            name: d.shop.name || 'Nila Cafe',
+            address: d.shop.address || 'Kaalikovil Road, Arayampathy, Batticaloa',
+            phone: d.shop.phone || '077 077 0738'
+          });
+          try {
+            localStorage.setItem('nila_shop_info', JSON.stringify({
+              name: d.shop.name || 'Nila Cafe',
+              address: d.shop.address || 'Kaalikovil Road, Arayampathy, Batticaloa',
+              phone: d.shop.phone || '077 077 0738'
+            }));
+          } catch {}
           setTaxConfig({
             service_charge_enabled: d.shop.service_charge_enabled !== false,
             service_charge_rate: Number(d.shop.service_charge_rate ?? 10.0),
@@ -154,7 +178,6 @@ function MainPOSApp({
       api('/admin/shops')
         .then(d => setAdminShops(d.shops || []))
         .catch(() => {});
-      return;
     }
 
     api('/products')
@@ -176,12 +199,14 @@ function MainPOSApp({
   );
 
   const handleLogout = () => {
-    setToken('');
-    setUser(null);
-    localStorage.removeItem('pos_token');
-    localStorage.removeItem('pos_user');
-    clearCart();
-    setPage('POS');
+    if (window.confirm('Are you sure you want to sign out of Nila Cafe POS?')) {
+      setToken('');
+      setUser(null);
+      localStorage.removeItem('pos_token');
+      localStorage.removeItem('pos_user');
+      clearCart();
+      setPage('POS');
+    }
   };
 
   const handleHoldTable = async (details) => {
@@ -399,78 +424,86 @@ function MainPOSApp({
   const handleSaveProduct = async (formData) => {
     try {
       const isEdit = Boolean(formData.id);
-      if (token && apiMode === 'connected') {
-        if (isEdit) {
-          const d = await api(`/products/${formData.id}`, {
-            method: 'PUT',
-            body: JSON.stringify({
-              ...formData,
-              takeaway_price: Number(formData.takeaway_price),
-              normal_price: Number(formData.normal_price),
-              stock: Number(formData.stock)
-            })
-          });
-          setProducts(old => old.map(p => p.id === formData.id ? d.product : p));
-          flash(`Product "${d.product.name}" updated successfully.`);
-        } else {
-          const d = await api('/products', {
-            method: 'POST',
-            body: JSON.stringify({
-              ...formData,
-              takeaway_price: Number(formData.takeaway_price),
-              normal_price: Number(formData.normal_price),
-              stock: Number(formData.stock)
-            })
-          });
-          setProducts(old => [d.product, ...old]);
-          flash(`Product "${d.product.name}" created successfully.`);
+      let backendProd = null;
+
+      if (token) {
+        try {
+          if (isEdit) {
+            const d = await api(`/products/${formData.id}`, {
+              method: 'PUT',
+              body: JSON.stringify({
+                ...formData,
+                takeaway_price: Number(formData.takeaway_price),
+                normal_price: Number(formData.normal_price),
+                stock: Number(formData.stock)
+              })
+            });
+            backendProd = d?.product;
+          } else {
+            const d = await api('/products', {
+              method: 'POST',
+              body: JSON.stringify({
+                ...formData,
+                takeaway_price: Number(formData.takeaway_price),
+                normal_price: Number(formData.normal_price),
+                stock: Number(formData.stock)
+              })
+            });
+            backendProd = d?.product;
+          }
+        } catch (apiErr) {
+          console.warn('API sync warning:', apiErr);
         }
+      }
+
+      if (isEdit) {
+        setProducts(old => old.map(p => p.id === formData.id ? (backendProd || {
+          ...p,
+          ...formData,
+          takeaway_price: Number(formData.takeaway_price),
+          normal_price: Number(formData.normal_price),
+          stock: Number(formData.stock)
+        }) : p));
+        flash(`Product "${formData.name}" updated successfully.`);
       } else {
-        if (isEdit) {
-          setProducts(old => old.map(p => p.id === formData.id ? {
-            ...p,
-            ...formData,
-            takeaway_price: Number(formData.takeaway_price),
-            normal_price: Number(formData.normal_price),
-            stock: Number(formData.stock)
-          } : p));
-          flash(`Product "${formData.name}" updated.`);
-        } else {
-          const newProd = {
-            ...formData,
-            id: 'p' + Date.now(),
-            takeaway_price: Number(formData.takeaway_price),
-            normal_price: Number(formData.normal_price),
-            stock: Number(formData.stock),
-            active: true
-          };
-          setProducts(old => [newProd, ...old]);
-          flash(`Product "${newProd.name}" added.`);
-        }
+        const newProd = backendProd || {
+          ...formData,
+          id: 'p' + Date.now(),
+          takeaway_price: Number(formData.takeaway_price),
+          normal_price: Number(formData.normal_price),
+          stock: Number(formData.stock),
+          active: true
+        };
+        setProducts(old => [newProd, ...old]);
+        flash(`Product "${newProd.name}" added successfully.`);
       }
       setModal('');
       setSelectedEditProduct(null);
     } catch (e) {
-      flash(e.message);
+      flash(e.message, 'error');
     }
   };
 
   const handleDeleteProduct = async (prod) => {
     if (!prod?.id) return;
-    if (!window.confirm(`Are you sure you want to delete "${prod.name}" (${prod.code})?`)) {
-      return;
-    }
-
     try {
-      if (token && apiMode === 'connected') {
-        await api(`/products/${prod.id}`, {
-          method: 'DELETE'
-        });
+      if (token) {
+        try {
+          await api(`/products/${prod.id}`, {
+            method: 'DELETE'
+          });
+        } catch (apiErr) {
+          console.warn('API delete warning:', apiErr);
+        }
       }
       setProducts(old => old.filter(p => p.id !== prod.id));
-      flash(`Product "${prod.name}" deleted.`);
+      flash(`Product "${prod.name}" deleted successfully.`);
+      if (selectedEditProduct?.id === prod.id) {
+        setSelectedEditProduct(null);
+        setModal('');
+      }
     } catch (e) {
-      flash(e.message);
+      flash(e.message, 'error');
     }
   };
 
@@ -589,6 +622,10 @@ function MainPOSApp({
             <SalesPage
               sales={sales}
               user={user}
+              onReprintReceipt={(s) => {
+                setLastReceipt(s);
+                setModal('receipt');
+              }}
               onOpenVoidModal={(s) => {
                 setSelectedVoidSale(s);
                 setModal('void');
@@ -610,6 +647,7 @@ function MainPOSApp({
             <ReportsPage
               sales={sales}
               products={products}
+              shopInfo={shopInfo}
               onGoToProducts={() => setPage('Products')}
             />
           )}
@@ -625,6 +663,9 @@ function MainPOSApp({
             <AdminShopsPage
               viewMode={page}
               adminShops={adminShops}
+              setAdminShops={setAdminShops}
+              api={api}
+              flash={flash}
               apiMode={apiMode}
               onOpenCreateShop={() => setModal('shop')}
               onSetPage={setPage}
@@ -634,7 +675,17 @@ function MainPOSApp({
           {page === 'Settings' && (
             <SettingsPage
               user={user}
+              shopInfo={shopInfo}
               shopName={shopName}
+              onUpdateShopInfo={(newShop) => {
+                setShopInfo(prev => {
+                  const updated = { ...prev, ...newShop };
+                  try {
+                    localStorage.setItem('nila_shop_info', JSON.stringify(updated));
+                  } catch {}
+                  return updated;
+                });
+              }}
               apiMode={apiMode}
               api={api}
               onFlash={flash}
@@ -665,6 +716,7 @@ function MainPOSApp({
       {modal === 'receipt' && (
         <ReceiptModal
           receipt={lastReceipt}
+          shopInfo={shopInfo}
           shopName={shopName}
           onClose={() => setModal('')}
           api={api}
@@ -676,6 +728,7 @@ function MainPOSApp({
         <ProductModal
           product={selectedEditProduct}
           onSave={handleSaveProduct}
+          onDelete={handleDeleteProduct}
           onClose={() => {
             setModal('');
             setSelectedEditProduct(null);
@@ -733,6 +786,50 @@ function MainPOSApp({
           onFlash={flash}
         />
       )}
+
+      {/* Mobile Bottom Navigation Bar */}
+      <nav className="mobile-bottom-nav">
+        <button
+          type="button"
+          onClick={() => setPage('POS')}
+          className={page === 'POS' ? 'active' : ''}
+        >
+          <ShoppingCart size={19} />
+          <span>POS</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setPage('Products')}
+          className={page === 'Products' ? 'active' : ''}
+        >
+          <Package size={19} />
+          <span>Products</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setPage('Sales')}
+          className={page === 'Sales' ? 'active' : ''}
+        >
+          <Receipt size={19} />
+          <span>Sales</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setPage('Reports')}
+          className={page === 'Reports' ? 'active' : ''}
+        >
+          <BarChart3 size={19} />
+          <span>Reports</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setPage('Settings')}
+          className={page === 'Settings' ? 'active' : ''}
+        >
+          <Settings size={19} />
+          <span>Settings</span>
+        </button>
+      </nav>
 
       <Toast message={notice} />
     </div>
@@ -840,16 +937,32 @@ export default function App() {
     }
   };
 
-  // Verify session
+  // Verify session - Keep user persistently logged in
   useEffect(() => {
     if (!token || !user) return;
     api('/auth/me')
-      .then(d => setUser(d.user))
-      .catch(() => {
-        localStorage.removeItem('pos_token');
-        localStorage.removeItem('pos_user');
-        setToken('');
-        setUser(null);
+      .then(d => {
+        if (d && d.user) {
+          setUser(d.user);
+          localStorage.setItem('pos_user', JSON.stringify(d.user));
+        }
+      })
+      .catch((err) => {
+        // Only log out if the backend explicitly rejected the token (401 / 403 / inactive)
+        // If it's a network drop, server booting, or offline mode, preserve user session continuously!
+        const isAuthError = err?.status === 401 ||
+                            err?.status === 403 ||
+                            err?.message?.toLowerCase().includes('account is inactive') ||
+                            err?.message?.toLowerCase().includes('please sign in again') ||
+                            err?.message?.toLowerCase().includes('jwt expired');
+        if (isAuthError) {
+          localStorage.removeItem('pos_token');
+          localStorage.removeItem('pos_user');
+          setToken('');
+          setUser(null);
+        } else {
+          console.warn('Backend currently unreachable; retaining continuous persistent session.');
+        }
       });
   }, [token]);
 
@@ -866,21 +979,26 @@ export default function App() {
         });
       } catch (err) {
         if (err.message.includes('fetch') || err.message.includes('Failed to fetch')) {
+          const normInput = String(loginEmail || '').trim().toLowerCase();
+          const isNilaOwner =
+            (normInput === 'nila cafe' || normInput === 'nilacafe' || normInput === 'owner@counterpoint.local') &&
+            (loginPassword === 'nila_cafe@123' || loginPassword === 'Owner123!');
+
           const demo =
-            loginEmail === 'owner@counterpoint.local' && loginPassword === 'Owner123!'
-              ? demoUser
-              : loginEmail === 'manager@counterpoint.local' && loginPassword === 'Manager123!'
-              ? { id: 'u-manager', name: 'Store Manager', email: loginEmail, role: 'manager', shop_id: 'shop-demo' }
-              : loginEmail === 'cashier@counterpoint.local' && loginPassword === 'Cashier123!'
-              ? { id: 'u-cashier', name: 'Cashier One', email: loginEmail, role: 'cashier', shop_id: 'shop-demo' }
-              : loginEmail === 'waiter@counterpoint.local' && loginPassword === 'Waiter123!'
-              ? { id: 'u-waiter', name: 'Service Staff', email: loginEmail, role: 'waiter', shop_id: 'shop-demo' }
-              : loginEmail === 'admin@counterpoint.local' && loginPassword === 'Admin123!'
-              ? { id: 'u-admin', name: 'System Admin', email: loginEmail, role: 'admin', shop_id: null }
+            isNilaOwner
+              ? { id: 'u-owner', name: 'Nila Cafe', email: 'owner@counterpoint.local', role: 'owner', shop_id: 'shop-demo', active: true }
+              : normInput === 'manager@counterpoint.local' && loginPassword === 'Manager123!'
+              ? { id: 'u-manager', name: 'Store Manager', email: loginEmail, role: 'manager', shop_id: 'shop-demo', active: true }
+              : normInput === 'cashier@counterpoint.local' && loginPassword === 'Cashier123!'
+              ? { id: 'u-cashier', name: 'Cashier One', email: loginEmail, role: 'cashier', shop_id: 'shop-demo', active: true }
+              : normInput === 'waiter@counterpoint.local' && loginPassword === 'Waiter123!'
+              ? { id: 'u-waiter', name: 'Service Staff', email: loginEmail, role: 'waiter', shop_id: 'shop-demo', active: true }
+              : normInput === 'admin@counterpoint.local' && loginPassword === 'Admin123!'
+              ? { id: 'u-admin', name: 'System Admin', email: loginEmail, role: 'admin', shop_id: null, active: true }
               : null;
 
           if (!demo) {
-            throw new Error('Cannot connect to API. Use demo: owner@counterpoint.local / Owner123!');
+            throw new Error('Cannot connect to server. Please check credentials or network.');
           }
           data = { token: 'demo-session-' + Date.now(), user: demo };
           setApiMode('offline');

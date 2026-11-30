@@ -1,12 +1,13 @@
-export const API = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+export const API = import.meta.env.VITE_API_URL || '/api';
 
 export const initialProducts = [
-  { id: 'p1', code: 'BUR001', name: 'Chicken Burger', category: 'Burgers', takeaway_price: 850, normal_price: 950, stock: 40, active: true },
-  { id: 'p2', code: 'PIZ001', name: 'Classic Pizza', category: 'Pizza', takeaway_price: 1500, normal_price: 1650, stock: 18, active: true },
-  { id: 'p3', code: 'JUI001', name: 'Fresh Juice', category: 'Drinks', takeaway_price: 350, normal_price: 400, stock: 60, active: true },
-  { id: 'p4', code: 'FRI001', name: 'French Fries', category: 'Sides', takeaway_price: 450, normal_price: 500, stock: 35, active: true },
-  { id: 'p5', code: 'COF001', name: 'Iced Coffee', category: 'Drinks', takeaway_price: 500, normal_price: 550, stock: 22, active: true },
-  { id: 'p6', code: 'SAN001', name: 'Club Sandwich', category: 'Sandwiches', takeaway_price: 700, normal_price: 780, stock: 24, active: true }
+  { id: 'p1', code: 'TEA001', name: 'Tea', category: 'Drinks', takeaway_price: 130, normal_price: 100, stock: 100, active: true },
+  { id: 'p2', code: 'BUN001', name: 'Round Chocolate Bun (Soft & Gooey)', category: 'Buns', takeaway_price: 200, normal_price: 200, stock: 50, active: true },
+  { id: 'p3', code: 'BUN002', name: 'Long Chocolate Bun (With KitKat)', category: 'Buns', takeaway_price: 300, normal_price: 300, stock: 50, active: true },
+  { id: 'p4', code: 'BUR001', name: 'Burger (Normal)', category: 'Burgers', takeaway_price: 150, normal_price: 150, stock: 50, active: true },
+  { id: 'p5', code: 'BUR002', name: 'Burger (Special)', category: 'Burgers', takeaway_price: 250, normal_price: 250, stock: 50, active: true },
+  { id: 'p6', code: 'SAN001', name: 'Sandwich (Normal)', category: 'Sandwiches', takeaway_price: 150, normal_price: 150, stock: 50, active: true },
+  { id: 'p7', code: 'SAN002', name: 'Sandwich (Special)', category: 'Sandwiches', takeaway_price: 250, normal_price: 250, stock: 50, active: true }
 ];
 
 export const demoUser = {

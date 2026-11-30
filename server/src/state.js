@@ -1,86 +1,18 @@
 export const demoProducts = [
-  { id: 'p1', code: 'BUR001', name: 'Chicken Burger', category: 'Burgers', takeaway_price: 850, normal_price: 950, stock: 40, active: true },
-  { id: 'p2', code: 'PIZ001', name: 'Classic Pizza', category: 'Pizza', takeaway_price: 1500, normal_price: 1650, stock: 18, active: true },
-  { id: 'p3', code: 'JUI001', name: 'Fresh Juice', category: 'Drinks', takeaway_price: 350, normal_price: 400, stock: 60, active: true },
-  { id: 'p4', code: 'FRI001', name: 'French Fries', category: 'Sides', takeaway_price: 450, normal_price: 500, stock: 35, active: true },
-  { id: 'p5', code: 'COF001', name: 'Iced Coffee', category: 'Drinks', takeaway_price: 500, normal_price: 550, stock: 22, active: true },
-  { id: 'p6', code: 'SAN001', name: 'Club Sandwich', category: 'Sandwiches', takeaway_price: 700, normal_price: 780, stock: 24, active: true }
+  { id: 'p1', code: 'TEA001', name: 'Tea', category: 'Drinks', takeaway_price: 130, normal_price: 100, stock: 100, active: true },
+  { id: 'p2', code: 'BUN001', name: 'Round Chocolate Bun (Soft & Gooey)', category: 'Buns', takeaway_price: 200, normal_price: 200, stock: 50, active: true },
+  { id: 'p3', code: 'BUN002', name: 'Long Chocolate Bun (With KitKat)', category: 'Buns', takeaway_price: 300, normal_price: 300, stock: 50, active: true },
+  { id: 'p4', code: 'BUR001', name: 'Burger (Normal)', category: 'Burgers', takeaway_price: 150, normal_price: 150, stock: 50, active: true },
+  { id: 'p5', code: 'BUR002', name: 'Burger (Special)', category: 'Burgers', takeaway_price: 250, normal_price: 250, stock: 50, active: true },
+  { id: 'p6', code: 'SAN001', name: 'Sandwich (Normal)', category: 'Sandwiches', takeaway_price: 150, normal_price: 150, stock: 50, active: true },
+  { id: 'p7', code: 'SAN002', name: 'Sandwich (Special)', category: 'Sandwiches', takeaway_price: 250, normal_price: 250, stock: 50, active: true }
 ];
 
-export let demoSales = [
-  {
-    id: 'sale-demo-1',
-    bill_number: 'POS-NILA-1001',
-    order_type: 'dining',
-    table_number: 'Table 4',
-    kitchen_status: 'ready',
-    status: 'completed',
-    subtotal: 2350,
-    discount: 100,
-    service_charge: 0,
-    sscl: 0,
-    vat: 0,
-    total: 2250,
-    payment_method: 'cash',
-    amount_received: 2500,
-    created_at: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
-    cashier_name: 'Cashier One',
-    items: [
-      { id: 'si-1', name: 'Chicken Burger', code: 'BUR001', category: 'Burgers', quantity: 2, price: 950, total: 1900, notes: 'Extra sauce', status: 'ready' },
-      { id: 'si-2', name: 'French Fries', code: 'FRI001', category: 'Sides', quantity: 1, price: 500, total: 450, notes: 'Crispy', status: 'ready' }
-    ],
-    payments: [{ method: 'cash', amount: 2250 }]
-  },
-  {
-    id: 'sale-demo-2',
-    bill_number: 'POS-NILA-1002',
-    order_type: 'takeaway',
-    table_number: null,
-    kitchen_status: 'preparing',
-    status: 'completed',
-    subtotal: 1500,
-    discount: 0,
-    service_charge: 0,
-    sscl: 0,
-    vat: 0,
-    total: 1500,
-    payment_method: 'card',
-    amount_received: 1500,
-    created_at: new Date(Date.now() - 1000 * 60 * 8).toISOString(),
-    cashier_name: 'Demo Owner',
-    items: [
-      { id: 'si-3', name: 'Classic Pizza', code: 'PIZ001', category: 'Pizza', quantity: 1, price: 1500, total: 1500, notes: 'Less spicy', status: 'pending' }
-    ],
-    payments: [{ method: 'card', amount: 1500, reference: 'VISA-9921' }]
-  },
-  {
-    id: 'sale-demo-3',
-    bill_number: 'POS-NILA-1003',
-    order_type: 'takeaway',
-    table_number: null,
-    kitchen_status: 'pending',
-    status: 'completed',
-    subtotal: 900,
-    discount: 0,
-    service_charge: 0,
-    sscl: 0,
-    vat: 0,
-    total: 900,
-    payment_method: 'cash',
-    amount_received: 1000,
-    created_at: new Date(Date.now() - 1000 * 60 * 2).toISOString(),
-    cashier_name: 'Cashier One',
-    items: [
-      { id: 'si-4', name: 'Iced Coffee', code: 'COF001', category: 'Drinks', quantity: 1, price: 500, total: 500, notes: 'Almond milk', status: 'pending' },
-      { id: 'si-5', name: 'Fresh Juice', code: 'JUI001', category: 'Drinks', quantity: 1, price: 400, total: 400, notes: 'Less sugar', status: 'pending' }
-    ],
-    payments: [{ method: 'cash', amount: 900 }]
-  }
-];
+export let demoSales = [];
 
 export const demoUsers = [
   { id: 'u-admin', name: 'System Admin', email: 'admin@counterpoint.local', password: 'Admin123!', role: 'admin', shop_id: null, active: true },
-  { id: 'u-owner', name: 'Demo Owner', email: 'owner@counterpoint.local', password: 'Owner123!', role: 'owner', shop_id: 'shop-demo', manager_pin: '8844', active: true },
+  { id: 'u-owner', name: 'Nila Cafe', email: 'owner@counterpoint.local', username: 'Nila Cafe', password: 'nila_cafe@123', role: 'owner', shop_id: 'shop-demo', manager_pin: '8844', active: true },
   { id: 'u-manager', name: 'Store Manager', email: 'manager@counterpoint.local', password: 'Manager123!', role: 'manager', shop_id: 'shop-demo', manager_pin: '8844', active: true },
   { id: 'u-cashier', name: 'Cashier One', email: 'cashier@counterpoint.local', password: 'Cashier123!', role: 'cashier', shop_id: 'shop-demo', active: true },
   { id: 'u-waiter', name: 'Service Staff', email: 'waiter@counterpoint.local', password: 'Waiter123!', role: 'waiter', shop_id: 'shop-demo', active: true }
@@ -89,10 +21,10 @@ export const demoUsers = [
 export const demoShops = [
   {
     id: 'shop-demo',
-    name: 'The Daily Counter',
+    name: 'Nila Cafe',
     email: 'owner@counterpoint.local',
-    phone: '+94 77 123 4567',
-    address: 'Colombo, Sri Lanka',
+    phone: '077 077 0738',
+    address: 'Kaalikovil Road, Arayampathy, Batticaloa',
     active: true,
     service_charge_enabled: true,
     service_charge_rate: 10.0,

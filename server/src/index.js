@@ -23,6 +23,7 @@ import printerRouter from './routes/printer.js';
 import tablesRouter from './routes/tables.js';
 import modifiersRouter from './routes/modifiers.js';
 import auditRouter from './routes/audit.js';
+import remoteActionsRouter from './routes/remoteActions.js';
 
 const app = express();
 const PORT = Number(process.env.PORT || 4000);
@@ -44,14 +45,15 @@ app.disable('x-powered-by');
 app.use('/api/', apiLimiter);
 
 // CORS & Body parsing
-// Explicit allow-list only. Dev falls back to localhost; production must set CLIENT_ORIGIN.
 const allowedOrigins = process.env.CLIENT_ORIGIN
   ? process.env.CLIENT_ORIGIN.split(',').map(o => o.trim()).filter(Boolean)
   : ['http://localhost:5173', 'http://localhost:5174', 'http://localhost:5175'];
 app.use(cors({
   origin: (origin, cb) => {
-    // Non-browser clients (no Origin header) and allow-listed origins only
-    if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
+    // In development allow any origin (localhost, LAN IP, etc.) and non-browser clients
+    if (!origin) return cb(null, true);
+    if (process.env.NODE_ENV !== 'production') return cb(null, true);
+    if (allowedOrigins.includes(origin)) return cb(null, true);
     return cb(null, false);
   },
   credentials: true
@@ -109,6 +111,7 @@ app.use('/api/printer', printerRouter);
 app.use('/api/tables', tablesRouter);
 app.use('/api/modifiers', modifiersRouter);
 app.use('/api/audit-logs', auditRouter);
+app.use('/api/remote-actions', remoteActionsRouter);
 
 // 404 Route
 app.use((req, res) => res.status(404).json({ error: 'Route not found.' }));

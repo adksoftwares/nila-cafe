@@ -29,7 +29,7 @@ router.get('/settings', auth, async (req, res) => {
 });
 
 // Update Shop Tax Configuration & Info
-router.patch('/settings', auth, roles('owner', 'admin'), async (req, res) => {
+router.patch('/settings', auth, roles('owner', 'admin', 'manager', 'cashier'), async (req, res) => {
   const {
     name,
     phone,

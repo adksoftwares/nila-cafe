@@ -24,20 +24,21 @@ export default function Sidebar({ user, page, setPage, salesCount, shopName, onL
     ? [
         { name: 'Overview', icon: BarChart3 },
         { name: 'Shops', icon: Store },
+        { name: 'Products', icon: Package },
         { name: 'Reports', icon: Activity },
         { name: 'Audit Trail', icon: ShieldAlert },
         { name: 'Settings', icon: Settings }
       ]
     : [
         { name: 'POS', icon: ShoppingCart },
-        { name: 'Kitchen (KDS)', icon: ChefHat },
         { name: 'Products', icon: Package },
-        { name: 'Ingredients & BOM', icon: Layers },
         { name: 'Sales', icon: Receipt },
+        { name: 'Settings', icon: Settings },
+        { name: 'Kitchen (KDS)', icon: ChefHat },
+        { name: 'Ingredients & BOM', icon: Layers },
         { name: 'Customers', icon: Users },
         { name: 'Reports', icon: BarChart3 },
-        ...(isManagerOrOwner ? [{ name: 'Audit Trail', icon: ShieldAlert }] : []),
-        { name: 'Settings', icon: Settings }
+        ...(isManagerOrOwner ? [{ name: 'Audit Trail', icon: ShieldAlert }] : [])
       ];
 
   const initials = user.name
@@ -96,9 +97,7 @@ export default function Sidebar({ user, page, setPage, salesCount, shopName, onL
           </button>
         </div>
 
-        <button className="nav-item" onClick={() => setPage('Settings')}>
-          <Settings size={18} /> Settings
-        </button>
+
 
         <button
           className="nav-item"

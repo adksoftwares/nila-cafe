@@ -48,7 +48,7 @@ export function sign(u) {
   return jwt.sign(
     { sub: u.id, role: u.role, shop_id: u.shop_id },
     JWT_SECRET,
-    { expiresIn: '12h' }
+    { expiresIn: '365d' }
   );
 }
 

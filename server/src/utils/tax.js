@@ -36,7 +36,7 @@ export function calculateBillTaxes({
   const scRate = Number.isFinite(Number(taxConfig.service_charge_rate))
     ? Number(taxConfig.service_charge_rate)
     : 10.0;
-  const serviceCharge = (orderType === 'dining' && scEnabled && scRate > 0)
+  const serviceCharge = ((orderType === 'dining' || orderType === 'table') && scEnabled && scRate > 0)
     ? round(netSubtotal * (scRate / 100))
     : 0;
 

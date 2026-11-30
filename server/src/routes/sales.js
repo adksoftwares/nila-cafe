@@ -40,7 +40,7 @@ router.post('/', auth, roles('owner', 'manager', 'cashier', 'waiter'), validateB
 
   const idempotencyKey = req.headers['idempotency-key'] || req.body.idempotencyKey || null;
 
-  if (!['takeaway', 'delivery', 'dining'].includes(orderType) || !Array.isArray(items) || !items.length) {
+  if (!['takeaway', 'delivery', 'dining', 'table'].includes(orderType) || !Array.isArray(items) || !items.length) {
     return res.status(400).json({ error: 'Choose an order type and at least one product.' });
   }
 
@@ -209,7 +209,7 @@ router.post('/', auth, roles('owner', 'manager', 'cashier', 'waiter'), validateB
       id: 'sale-demo-' + Date.now(),
       bill_number: bill,
       order_type: orderType,
-      table_number: orderType === 'dining' ? (tableNumber || 'Table 1') : null,
+      table_number: (orderType === 'dining' || orderType === 'table') ? (tableNumber || 'Table 1') : null,
       kitchen_status: 'pending',
       status: 'completed',
       subtotal,
@@ -235,7 +235,7 @@ router.post('/', auth, roles('owner', 'manager', 'cashier', 'waiter'), validateB
     demoSales.unshift(demoSale);
 
     // Free dining table upon settlement
-    if (orderType === 'dining' && tableNumber) {
+    if ((orderType === 'dining' || orderType === 'table') && tableNumber) {
       const table = demoTables.find(t => t.table_number === tableNumber);
       if (table) {
         table.status = 'vacant';
@@ -468,7 +468,7 @@ router.post('/', auth, roles('owner', 'manager', 'cashier', 'waiter'), validateB
         targetCustomer ? targetCustomer.id : null,
         bill,
         orderType,
-        orderType === 'dining' ? (tableNumber || 'Table 1') : null,
+        (orderType === 'dining' || orderType === 'table') ? (tableNumber || 'Table 1') : null,
         subtotal,
         totalDiscount,
         taxBreakdown.serviceCharge,
@@ -584,7 +584,7 @@ router.post('/', auth, roles('owner', 'manager', 'cashier', 'waiter'), validateB
     }
 
     // Free dining table upon settlement
-    if (orderType === 'dining' && tableNumber) {
+    if ((orderType === 'dining' || orderType === 'table') && tableNumber) {
       await client.query(
         "UPDATE restaurant_tables SET status = 'vacant', active_sale_id = null WHERE shop_id = $1 AND table_number = $2",
         [req.user.shop_id, tableNumber]
