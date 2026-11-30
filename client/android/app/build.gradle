@@ -5,6 +5,16 @@ def releaseStorePassword = project.findProperty('NILA_RELEASE_STORE_PASSWORD') ?
 def releaseKeyAlias = project.findProperty('NILA_RELEASE_KEY_ALIAS') ?: System.getenv('NILA_RELEASE_KEY_ALIAS')
 def releaseKeyPassword = project.findProperty('NILA_RELEASE_KEY_PASSWORD') ?: System.getenv('NILA_RELEASE_KEY_PASSWORD')
 def hasReleaseSigning = [releaseStoreFile, releaseStorePassword, releaseKeyAlias, releaseKeyPassword].every { it != null && !it.toString().trim().isEmpty() }
+def configuredApiBaseUrl = project.findProperty('NILA_API_BASE_URL') ?: System.getenv('NILA_API_BASE_URL')
+def apiBaseUrl = configuredApiBaseUrl ?: 'http://10.0.2.2:4005/api/'
+if (gradle.startParameter.taskNames.any { it.toLowerCase().contains('release') }) {
+    if (!configuredApiBaseUrl || !configuredApiBaseUrl.toString().startsWith('https://')) {
+        throw new GradleException('Release builds require NILA_API_BASE_URL to be set to the production HTTPS API root.')
+    }
+    if (!hasReleaseSigning) {
+        throw new GradleException('Release builds require all NILA_RELEASE_* signing values from protected secrets.')
+    }
+}
 
 android {
     namespace 'com.adksoftwares.nilacafe'
