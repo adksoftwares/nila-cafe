@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "product": "Nila Cafe POS",
+  "packageId": "com.adksoftwares.nilacafe",
+  "agents": [
+    {
+      "id": "agent-01",
+      "name": "Authentication & Session",
+      "domain": "auth",
+      "scope": "Login, invalid credentials, logout, token expiry and session restoration",
+      "priority": "high",
+      "execution": "automated-where-covered; manual-device-validation-required"
+    },
+    {
+      "id": "agent-02",
+      "name": "RBAC & Permissions",
+      "domain": "roles",
+      "scope": "Admin, Owner, Manager, Cashier and Waiter access boundaries",
+      "priority": "critical",
+      "execution": "automated-where-covered; manual-device-validation-required"
+    },
+    {
+      "id": "agent-03",
+      "name": "Shop & Tenant Isolation",
+      "domain": "shop",
+      "scope": "Shop switching, shop-scoped records and cross-tenant access denial",
+      "priority": "high",
+      "execution": "automated-where-covered; manual-device-validation-required"
+    },
+    {
+      "id": "agent-04",
+      "name": "Product Catalog",
+      "domain": "catalog",
+      "scope": "Product list, categories, search, create, edit and archive",
+      "priority": "high",
+      "execution": "automated-where-covered; manual-device-validation-required"
+    },
+    {
+      "id": "agent-05",
+      "name": "Cart & Modifiers",
+      "domain": "cart",
+      "scope": "Add/remove items, quantities, modifiers and cart state",
+      "priority": "high",
+      "execution": "automated-where-covered; manual-device-validation-required"
+    },
+    {
+      "id": "agent-06",
+      "name": "Pricing & Order Types",
+      "domain": "pricing",
+      "scope": "Dine-in, takeaway and delivery price rules",
+      "priority": "high",
+      "execution": "automated-where-covered; manual-device-validation-required"
+    },
+    {
+      "id": "agent-07",
+      "name": "Discounts & Promotions",
+      "domain": "discounts",
+      "scope": "Fixed/percentage discounts, coupon constraints and limits",
+      "priority": "high",
+      "execution": "automated-where-covered; manual-device-validation-required"
+    },
+    {
+      "id": "agent-08",
+      "name": "Tax & Rounding",
+      "domain": "tax",
+      "scope": "Service charge, SSCL, VAT exemptions and currency rounding",
+      "priority": "high",
+      "execution": "automated-where-covered; manual-device-validation-required"
+    },
+    {
+      "id": "agent-09",
+      "name": "Checkout & Idempotency",
+      "domain": "checkout",
+      "scope": "Checkout validation, duplicate-submit protection and sale persistence",
+      "priority": "critical",
+      "execution": "automated-where-covered; manual-device-validation-required"
+    },
+    {
+      "id": "agent-10",
+      "name": "Payment & Cash Drawer",
+      "domain": "payments",
+      "scope": "Cash/card tender validation, settlement and drawer authorization",
+      "priority": "high",
+      "execution": "automated-where-covered; manual-device-validation-required"
+    },
+    {
+      "id": "agent-11",
+      "name": "Receipts & Printing",
+      "domain": "receipts",
+      "scope": "Receipt totals, 58/80mm formatting and print failure handling",
+      "priority": "high",
+      "execution": "automated-where-covered; manual-device-validation-required"
+    },
+    {
+      "id": "agent-12",
+      "name": "Inventory & BOM",
+      "domain": "inventory",
+      "scope": "Ingredient depletion, stock thresholds and recipe cost calculations",
+      "priority": "critical",
+      "execution": "automated-where-covered; manual-device-validation-required"
+    },
+    {
+      "id": "agent-13",
+      "name": "Voids & Restocking",
+      "domain": "voids",
+      "scope": "Manager approval, void audit trail and double-entry restock",
+      "priority": "high",
+      "execution": "automated-where-covered; manual-device-validation-required"
+    },
+    {
+      "id": "agent-14",
+      "name": "Tables & Open Tabs",
+      "domain": "tables",
+      "scope": "Table status, hold/resume tabs and add-on rounds",
+      "priority": "high",
+      "execution": "automated-where-covered; manual-device-validation-required"
+    },
+    {
+      "id": "agent-15",
+      "name": "Kitchen Display",
+      "domain": "kds",
+      "scope": "Barista/kitchen routing, ticket updates and real-time sync",
+      "priority": "high",
+      "execution": "automated-where-covered; manual-device-validation-required"
+    },
+    {
+      "id": "agent-16",
+      "name": "Shifts & Reconciliation",
+      "domain": "shifts",
+      "scope": "Shift opening/closing, blind till and variance explanations",
+      "priority": "high",
+      "execution": "automated-where-covered; manual-device-validation-required"
+    },
+    {
+      "id": "agent-17",
+      "name": "Sales & Financial Reports",
+      "domain": "reports",
+      "scope": "Date filters, X/Z reports and totals reconciliation",
+      "priority": "high",
+      "execution": "automated-where-covered; manual-device-validation-required"
+    },
+    {
+      "id": "agent-18",
+      "name": "Offline & Recovery",
+      "domain": "offline",
+      "scope": "Network loss, queued sales, reconnect and duplicate prevention",
+      "priority": "critical",
+      "execution": "automated-where-covered; manual-device-validation-required"
+    },
+    {
+      "id": "agent-19",
+      "name": "Security & Audit",
+      "domain": "security",
+      "scope": "RLS, input validation, rate limits, audit immutability and secret hygiene",
+      "priority": "critical",
+      "execution": "automated-where-covered; manual-device-validation-required"
+    },
+    {
+      "id": "agent-20",
+      "name": "Android Device & Lifecycle",
+      "domain": "android",
+      "scope": "Install/launch, rotation, process recreation, API connectivity and accessibility",
+      "priority": "high",
+      "execution": "automated-where-covered; manual-device-validation-required"
+    }
+  ],
+  "guardrails": [
+    "Agents are test suites, not synthetic human Play Console testers.",
+    "Never use production payment credentials or real customer data in QA.",
+    "Never mark a scenario passed unless its assertions executed successfully.",
+    "Device, printer, offline and accessibility checks require explicit environment coverage."
+  ]
+}
