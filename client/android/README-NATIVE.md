@@ -10,13 +10,13 @@ The Android entry point is now a Kotlin Activity with a Jetpack Compose interfac
 - Minimum Android API 23; target API 34
 - Native Gradle project; no WebView is used as the Android UI
 
-Configure the real HTTPS API root in `client/android/gradle.properties`:
+Configure the real HTTPS API root in `client/android/gradle.properties` or the protected `NILA_API_BASE_URL` CI environment variable:
 
 ```properties
 NILA_API_BASE_URL=https://YOUR_HOST/api/
 ```
 
-The API root must end with a slash. Do not commit credentials, tokens, or private API keys.
+The API root must use HTTPS and end with a slash. Release tasks fail closed unless the HTTPS API root and all four protected `NILA_RELEASE_*` signing values are supplied. The Android main manifest disables cleartext traffic; only the debug manifest permits local HTTP development. Do not commit credentials, tokens, keystores, or private API keys.
 
 ## Current migration state
 
