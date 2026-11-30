@@ -1,4 +1,11 @@
 plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android' }
+
+def releaseStoreFile = project.findProperty('NILA_RELEASE_STORE_FILE') ?: System.getenv('NILA_RELEASE_STORE_FILE')
+def releaseStorePassword = project.findProperty('NILA_RELEASE_STORE_PASSWORD') ?: System.getenv('NILA_RELEASE_STORE_PASSWORD')
+def releaseKeyAlias = project.findProperty('NILA_RELEASE_KEY_ALIAS') ?: System.getenv('NILA_RELEASE_KEY_ALIAS')
+def releaseKeyPassword = project.findProperty('NILA_RELEASE_KEY_PASSWORD') ?: System.getenv('NILA_RELEASE_KEY_PASSWORD')
+def hasReleaseSigning = [releaseStoreFile, releaseStorePassword, releaseKeyAlias, releaseKeyPassword].every { it != null && !it.toString().trim().isEmpty() }
+
 android {
     namespace 'com.adksoftwares.nilacafe'
     compileSdk 36
@@ -14,17 +21,29 @@ android {
     composeOptions { kotlinCompilerExtensionVersion '1.5.8' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = '17' }
-    signingConfigs {
-        release {
-            storeFile file('nila-cafe-release.jks')
-            storePassword 'NilaCafe@2026!'
-            keyAlias 'nilacafe'
-            keyPassword 'NilaCafe@2026!'
+
+    // Never keep signing credentials or keystores in source control.
+    // Configure these values only in a protected CI secret store or local untracked properties.
+    if (hasReleaseSigning) {
+        signingConfigs {
+            release {
+                storeFile file(releaseStoreFile)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
         }
     }
+
     buildTypes {
         release {
-            signingConfig signingConfigs.release
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            } else {
+                // Allows unsigned release compilation for CI validation only.
+                // Google Play upload must use a separately secured upload key.
+                signingConfig null
+            }
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
